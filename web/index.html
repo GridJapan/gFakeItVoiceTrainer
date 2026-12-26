@@ -68,6 +68,14 @@
   .mrow .ms { color:var(--sub); font-size:12.5px; font-variant-numeric:tabular-nums; margin-top:2px; }
   .mrow .mg { margin-left:auto; text-align:right; font-size:12.5px; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .mrow .mg b { display:block; font-size:18px; color:var(--text); } .mrow .mg b.good { color:var(--good); } .mrow .mg b.mid { color:var(--mid); } .mrow .mg b.bad { color:var(--bad); }
+  .mrk { flex:none; width:64px; text-align:center; }
+  .mrk i { display:grid; place-items:center; width:54px; height:54px; margin:0 auto; border-radius:50%; background:#2a3040; }
+  .mrk b { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--panel,#171b24); font-size:15px; font-weight:800; font-style:italic; letter-spacing:.02em; color:#e8ebf2; }
+  .mrk small { display:block; margin-top:3px; font-size:11px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .mrk .gSSS { color:#ffc94a; text-shadow:0 0 8px rgba(255,190,60,.7); } .mrk .gSS { color:#ff9a4a; } .mrk .gS { color:#ff7b7b; } .mrk .gA { color:#e879f9; }
+  .mrk .gB { color:#8fb4ff; } .mrk .gC { color:#5eead4; } .mrk .gD { color:#aab1c2; } .mrk .gE { color:#7a8296; }
+  .mrk .gNone { color:#5b6274; font-style:normal; }
+  .mleg b { display:inline-block; width:8px; height:8px; border-radius:50%; margin:0 4px 0 8px; }
   #menuNone { padding:18px; color:var(--sub); text-align:center; display:none; }
 </style>
 </head>
@@ -156,6 +164,7 @@ async function boot(){
 
 /* ---------- 曲を選ぶ一覧 ---------- */
 let menuSel=0, menuShown=[];
+const RANK_LABEL={octave:"1オクターブ以上の跳躍(回/分)",up:"9半音以上の上がり(回/分)",drop:"9半音以上の下がり(回/分)",peak:"5番めに大きい跳躍の幅(半音)",stay_g:"G4以上にいる時間(%)",stay_a:"A4以上にいる時間(%)",move:"高い所で動く(回/分)",dive:"高い所へ飛びこむ(回/分)",hold:"高い所を地声でのばす(秒/分)",flip:"地声と裏声の切り替え(回/分)"};
 const noteName=m=>NAMES[((Math.round(m)%12)+12)%12]+(Math.floor(Math.round(m)/12)-1);
 const mmss=t=>Math.floor(t/60)+":"+String(Math.round(t%60)).padStart(2,"0");
 function songRecord(id){            // その曲の成績：歌ったフレーズの数と、それぞれの直近の回の平均
@@ -169,7 +178,8 @@ function renderMenu(){
   $("menuList").innerHTML=menuShown.map((s,i)=>{ const r=songRecord(s.id);
     const sub=[s.duration?mmss(s.duration):"", s.range?noteName(s.range[0])+"〜"+noteName(s.range[1]):""].filter(Boolean).join("　／　");
     const cls=r?(r.ok>=80?"good":r.ok>=50?"mid":"bad"):"";
-    return `<div class="mrow${i===menuSel?" sel":""}${S&&s.id===S.id?" now":""}" data-i="${i}"><div><div class="mt">${s.title}${s.artist?`<span class="ma">${s.artist}</span>`:""}</div><div class="ms">${sub}</div></div>`+
+    const k=s.rank, tip=k?"難しさ "+k.score+"点（振れ幅 "+k.swing+" ＋ 高い所 "+k.high+"。60点と40点）\n"+Object.keys(k.values).map(x=>(RANK_LABEL[x]||x)+"："+k.values[x]+"　→ "+k.points[x]+"点").join("\n"):"ランクはまだ付いていません（rank.py で付ける）";
+    return `<div class="mrow${i===menuSel?" sel":""}${S&&s.id===S.id?" now":""}" data-i="${i}"><div class="mrk" title="${tip}"><i style="${k?`background:conic-gradient(#ff8a5c 0 ${k.swing}%,#5aa9ff ${k.swing}% ${k.score}%,#2a3040 ${k.score}% 100%)`:""}"><b class="g${k?k.grade:"None"}">${k?k.grade:"–"}</b></i><small>${k?k.score+"点":""}</small></div><div><div class="mt">${s.title}${s.artist?`<span class="ma">${s.artist}</span>`:""}</div><div class="ms">${sub}${k?`<span class="mleg"><b style="background:#ff8a5c"></b>振れ幅 ${k.swing}<b style="background:#5aa9ff"></b>高い所 ${k.high}</span>`:""}</div></div>`+
       `<div class="mg">${r?`<b class="${cls}">${r.ok}%</b>歌ったフレーズ ${r.n}`:"まだ歌っていません"}</div></div>`; }).join("");
   const el=$("menuList").querySelector(".sel"); if(el) el.scrollIntoView({block:"nearest"});
 }

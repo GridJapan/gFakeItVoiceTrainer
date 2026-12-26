@@ -3,6 +3,7 @@
 """声だけの wav から音程の曲線と音符の区切りを作り、画面用の JSON に書き出す。
 
 使い方: .venv/bin/python analyze.py data/<id>/vocals.wav web/songs/<id>/song.json [data/<id>/lead.wav]
+裏声で歌っている所も見分けて falsetto に書く。
 lead.wav（コーラスを分けた主役の声）があれば、音程と音符はそこから作り、コーラスだけの所は back に別の線として残す。
 低い声（D3 より下）が出てくる曲かどうかは、自分で見分ける。
 """
@@ -287,6 +288,54 @@ def track_auto(x, sr):
     return track(x, sr)
 
 
+FALSETTO_DB = 3.0      # 上の倍音（2〜8番め）の力が、基音よりこの dB 以上強くなければ、裏声とみなす
+FALSETTO_MIN = 0.3     # これより短い裏声は数えない（1音だけの判定のゆれを捨てる）
+FALSETTO_FROM = 63.5   # これより高い音だけを見る（D#4 より上。低い音の弱い声は裏声と呼ばない）
+
+
+def falsetto(x, sr, data):
+    """主役の声から、裏声で歌っている所 [[開始, 終了], ...] を出す。
+
+    地声は声帯が厚く閉じるので、基音より上の倍音が強く出る。裏声は基音ばかりが強い。
+    高さが落ちついた音（0.75半音の中に0.1秒以上）ごとに、上の倍音の力と基音の力の比の中央値を見て決める。"""
+    x = x.mean(1) if x.ndim > 1 else x
+    n, hop = 4096, int(sr * 0.01)
+    _, t, Z = stft(x, sr, nperseg=n, noverlap=n - hop, window="hann", boundary=None, padded=False)
+    P, df = np.abs(Z) ** 2, sr / n
+    midi = np.array([np.nan if v is None else v for v in data["midi"]], float)
+    step, t0 = data["step"], data["t0"]
+    out, a = [], 0
+    while a < len(midi):                                # 落ちついた音を1つずつ取り出す
+        if np.isnan(midi[a]):
+            a += 1
+            continue
+        b, tot = a + 1, midi[a]
+        while b < len(midi) and not np.isnan(midi[b]) and abs(midi[b] - tot / (b - a)) <= 0.75:
+            tot, b = tot + midi[b], b + 1
+        m = tot / (b - a)
+        if (b - a) * step >= 0.1 and m >= FALSETTO_FROM:
+            ratio = []
+            for i in np.where((t >= t0 + a * step) & (t < t0 + b * step))[0]:
+                f0 = 440 * 2 ** ((midi[min(len(midi) - 1, int(round((t[i] - t0) / step)))] - 69) / 12)
+                if np.isnan(f0):
+                    continue
+                e = []
+                for k in range(1, 9):
+                    c, w = int(round(k * f0 / df)), max(2, int(round(0.03 * k * f0 / df)))
+                    if c + w >= len(P):
+                        break
+                    e.append(P[c - w:c + w + 1, i].max())
+                if len(e) >= 4 and e[0] > 0:
+                    ratio.append(10 * np.log10(sum(e[1:]) / e[0] + 1e-12))
+            if len(ratio) >= 5 and np.median(ratio) < FALSETTO_DB:
+                if out and t0 + a * step - out[-1][1] <= 0.05:
+                    out[-1][1] = round(t0 + b * step, 3)
+                else:
+                    out.append([round(t0 + a * step, 3), round(t0 + b * step, 3)])
+        a = b
+    return [r for r in out if r[1] - r[0] >= FALSETTO_MIN]
+
+
 def main(src, dst, lead=None):
     x, sr = sf.read(lead or src)
     t0, midi, conf = track_auto(x, sr)
@@ -307,6 +356,7 @@ def main(src, dst, lead=None):
     data = {"step": STEP, "t0": round(t0, 4), "duration": round(len(x) / sr, 3),
             "midi": [None if np.isnan(v) else round(float(v), 2) for v in midi],
             "all": notes_of(midi, conf, t0, None), "notes": fine, "coarse": coarse, "low": low}
+    data["falsetto"] = falsetto(x, sr, data)
     if lead:
         x, sr = sf.read(src)
         back, bc = chorus(x, sr, t0, midi)
@@ -321,4 +371,10 @@ def main(src, dst, lead=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1] == "--falsetto":                     # 足してある曲に、裏声の所だけを書き足す: analyze.py --falsetto <主役の声の wav> <song.json>
+        d = json.load(open(sys.argv[3]))
+        d["falsetto"] = falsetto(*sf.read(sys.argv[2]), d)
+        json.dump(d, open(sys.argv[3], "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"裏声 {sum(b - a for a, b in d['falsetto']):.1f}秒（{len(d['falsetto'])} か所）")
+    else:
+        main(*sys.argv[1:4])
