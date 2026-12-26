@@ -1,0 +1,16 @@
+# 曲・声・歌詞・音程のデータは著作物なので入れない（各自の Mac にだけ置く）
+/src/
+/data/
+/web/songs
+/web/songs.json
+*.mp3
+*.m4a
+*.wav
+*.flac
+
+# 各自の Mac で作る物・設定
+/.venv/
+/.tools/
+/config.local.json
+__pycache__/
+.DS_Store
