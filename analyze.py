@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """声だけの wav から音程の曲線と音符の区切りを作り、画面用の JSON に書き出す。
 
 使い方: .venv/bin/python analyze.py data/<id>/vocals.wav web/songs/<id>/song.json [data/<id>/lead.wav]

@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """声の wav から歌詞を聞き取る。歌の言葉も自分で見分ける。
 
 歌詞用の環境の Python で流す（add_song.py が呼ぶ）。使い方: python lyrics.py <vocals.wav> <書き出す json>

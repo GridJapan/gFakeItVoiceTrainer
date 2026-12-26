@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """声だけのステレオ音声から、主旋律の音程の曲線を取り出す。
 
 1. 中央にある声だけを残す（コーラスは左右に広げて録られていることが多い）

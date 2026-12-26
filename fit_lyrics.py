@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """聞き取った歌詞の時刻を残したまま、言葉を正しい歌詞に入れかえる。
 
 使い方:

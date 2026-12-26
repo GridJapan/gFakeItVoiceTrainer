@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """曲を1つ取り込む：声の分離 → 主役の声とコーラスの分離 → 音程と音符 → 歌詞の起こし → 画面の曲一覧に登録。
 
 使い方:

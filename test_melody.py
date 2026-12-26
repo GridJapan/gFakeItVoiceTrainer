@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """主旋律の追い方を、正解の分かるデータで確かめる。
 
 曲の中の、コーラスのない40秒の声の音程を正解とし、そこへ高さを変えた自分の声を左右に広げて足して、

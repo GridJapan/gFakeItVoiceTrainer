@@ -1,4 +1,6 @@
 #!/bin/bash
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 # 最初に1回だけ流す準備。何度流してもよい（済んだ所は飛ばす）。
 set -euo pipefail
 cd "$(dirname "$0")"

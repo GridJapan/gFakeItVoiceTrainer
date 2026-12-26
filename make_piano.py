@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """画面で鳴らすピアノの音を作る。macOS に入っている音源（gs_instruments.dls）を fluidsynth で鳴らし、
 3半音おきの音を1つの wav に並べる。間の高さは、画面側で近い音を少しだけ速く・遅く鳴らして作る。
 

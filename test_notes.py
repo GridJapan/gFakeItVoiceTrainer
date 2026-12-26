@@ -1,3 +1,5 @@
+# gFakeItVoiceTrainer  Copyright (C) 2026 Ryosuke Izumi, GridJapan
+# SPDX-License-Identifier: AGPL-3.0-only
 """音符の区切りを、正解の分かる作り物の旋律（フェイク・滑り・ビブラート）で確かめる。"""
 import numpy as np
 
