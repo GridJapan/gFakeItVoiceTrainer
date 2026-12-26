@@ -315,4 +315,4 @@ https://github.com/GridJapan/gFakeItVoiceTrainer を使えるようにして、�
 
 ### v1.0.0（2026-12-25）
 
-和泉さんの [ryosuke-izumi/fake-it](https://github.com/ryosuke-izumi/fake-it)。声の分離、音程の曲線と音符（ぜんぶ・細かく・おおまか）、ビブラートの見分け、主役の声とコーラスの分離、歌詞の聞き取り、速さの切り替え、ピアノとシンセ、フレーズのループ、マイクでの採点と録音、成績の保存。
+和泉制作の [ryosuke-izumi/fake-it](https://github.com/ryosuke-izumi/fake-it)。声の分離、音程の曲線と音符（ぜんぶ・細かく・おおまか）、ビブラートの見分け、主役の声とコーラスの分離、歌詞の聞き取り、速さの切り替え、ピアノとシンセ、フレーズのループ、マイクでの採点と録音、成績の保存。
